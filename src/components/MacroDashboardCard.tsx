@@ -58,13 +58,11 @@ export default function MacroDashboardCard({
   const imperial = units === 'imperial'
   const volumeScale = imperial ? 29.5735295625 : 1000
   function go(index: number) {
-    setPage(index)
     const el = track.current
-    if (el)
-      el.scrollTo({
-        left: el.clientWidth * index,
-        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-      })
+    if (!el) return
+    // Keep button and keyboard navigation in sync with the slide that accepts focus.
+    el.scrollTo({ left: el.clientWidth * index, behavior: 'instant' })
+    setPage(index)
   }
   return (
     <section className="daily-carousel" data-carousel aria-label={t(locale, 'dailyLogTitle')}>
@@ -73,7 +71,7 @@ export default function MacroDashboardCard({
         ref={track}
         onScroll={(e) => {
           const el = e.currentTarget
-          setPage(Math.round(el.scrollLeft / el.clientWidth))
+          if (el.clientWidth) setPage(Math.max(0, Math.min(1, Math.round(el.scrollLeft / el.clientWidth))))
         }}
         onKeyDown={(e) => {
           if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
