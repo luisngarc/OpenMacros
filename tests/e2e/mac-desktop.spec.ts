@@ -48,7 +48,10 @@ test('keeps an opted-in photo with the reviewed meal during an offline reload', 
 
 test('captures a camera frame, releases the track and opens manual review', async ({ page }) => {
   await page.addInitScript(() => {
-    Object.defineProperty(MediaDevices.prototype, 'getUserMedia', {
+    const devices = navigator.mediaDevices ?? Object.defineProperty(navigator, 'mediaDevices', {
+      value: {}, configurable: true,
+    }).mediaDevices
+    Object.defineProperty(devices, 'getUserMedia', {
       value: async () => {
         const canvas = document.createElement('canvas')
         canvas.width = 160
@@ -73,7 +76,17 @@ test('captures a camera frame, releases the track and opens manual review', asyn
   await page.getByRole('button', { name: 'Log with photo' }).click()
   const dialog = page.getByRole('dialog')
   await expect(dialog.locator('video')).toHaveCSS('filter', /meal-camera/)
-  await dialog.getByRole('button', { name: 'Capture photo' }).click()
+  const shutter = dialog.getByRole('button', { name: 'Capture photo' })
+  await expect.poll(() => dialog.locator('video').evaluate((el) => {
+    const video = el as HTMLVideoElement
+    return {
+      canvasCapture: typeof HTMLCanvasElement.prototype.captureStream,
+      media: Boolean(video.srcObject),
+      playing: !video.paused,
+      hasFrame: video.videoWidth > 0,
+    }
+  }), { timeout: 12_000 }).toEqual({ canvasCapture: 'function', media: true, playing: true, hasFrame: true })
+  await shutter.click()
   await expect(dialog.locator('.scan-glass > img')).toHaveAttribute('src', /^data:image\/jpeg;base64,/)
   await expect
     .poll(() =>

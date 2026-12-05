@@ -109,7 +109,8 @@ export function MealViewfinder(p: Props) {
         ) : (
           <video
             className="food-exposure"
-            hidden={!live}
+            hidden={!starting && !live}
+            autoPlay
             muted
             playsInline
             ref={video}
