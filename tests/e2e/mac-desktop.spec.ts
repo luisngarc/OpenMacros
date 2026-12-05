@@ -60,33 +60,72 @@ test('captures a camera frame, releases the track and opens manual review', asyn
         context.fillStyle = 'rgb(18, 230, 110)'
         context.fillRect(0, 0, canvas.width, canvas.height)
         const stream = canvas.captureStream(12)
-        const timer = window.setInterval(() => context.fillRect(0, 0, 160, 120), 70)
         const track = stream.getVideoTracks()[0]
         Object.assign(window, { mealCameraTrack: track })
-        const stop = track.stop.bind(track)
-        track.stop = () => {
-          clearInterval(timer)
-          stop()
-        }
+        const timer = window.setInterval(() => {
+          if (track.readyState === 'ended') clearInterval(timer)
+          else {
+            context.fillStyle = context.fillStyle === '#12e66e' ? '#12e76e' : '#12e66e'
+            context.fillRect(0, 0, 160, 120)
+          }
+        }, 70)
         return stream
       },
     })
   })
   await page.goto('/')
+  // Test this browser's actual canvas-to-video support independently of the viewfinder.
+  const canPlayCamera = await page.evaluate(async () => {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: true })
+    const video = document.createElement('video')
+    video.muted = true
+    video.playsInline = true
+    video.srcObject = stream
+    document.body.append(video)
+    let timer: number | undefined
+    try {
+      return await Promise.race([
+        video.play().then(() => video.videoWidth > 0),
+        new Promise<boolean>((resolve) => { timer = window.setTimeout(() => resolve(false), 6000) }),
+      ])
+    } catch {
+      return false
+    } finally {
+      clearTimeout(timer)
+      stream.getTracks().forEach((track) => track.stop())
+      video.srcObject = null
+      video.remove()
+    }
+  })
   await page.getByRole('button', { name: 'Log with photo' }).click()
   const dialog = page.getByRole('dialog')
   await expect(dialog.locator('video')).toHaveCSS('filter', /meal-camera/)
-  const shutter = dialog.getByRole('button', { name: 'Capture photo' })
-  await expect.poll(() => dialog.locator('video').evaluate((el) => {
-    const video = el as HTMLVideoElement
-    return {
-      canvasCapture: typeof HTMLCanvasElement.prototype.captureStream,
-      media: Boolean(video.srcObject),
-      playing: !video.paused,
-      hasFrame: video.videoWidth > 0,
-    }
-  }), { timeout: 12_000 }).toEqual({ canvasCapture: 'function', media: true, playing: true, hasFrame: true })
-  await shutter.click()
+  if (canPlayCamera) {
+    const shutter = dialog.getByRole('button', { name: 'Capture photo' })
+    await expect.poll(() => dialog.locator('video').evaluate((el) => {
+      const video = el as HTMLVideoElement
+      return {
+        canvasCapture: typeof HTMLCanvasElement.prototype.captureStream,
+        media: Boolean(video.srcObject),
+        playing: !video.paused,
+        hasFrame: video.videoWidth > 0,
+      }
+    }), { timeout: 12_000 }).toEqual({ canvasCapture: 'function', media: true, playing: true, hasFrame: true })
+    await shutter.click()
+  } else {
+    await expect(dialog.getByText('Camera unavailable.', { exact: false })).toBeVisible({ timeout: 12000 })
+    const chooser = page.waitForEvent('filechooser')
+    await dialog.getByRole('button', { name: 'Take photo' }).click()
+    const picker = await chooser
+    expect(await picker.element().getAttribute('capture')).toBe('environment')
+    const image = await page.evaluate(() => {
+      const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d')!
+      ctx.fillStyle = 'rgb(18, 230, 110)'
+      ctx.fillRect(0, 0, canvas.width, canvas.height)
+      return canvas.toDataURL('image/png').split(',')[1]
+    })
+    await picker.setFiles({ name: 'meal.png', mimeType: 'image/png', buffer: Buffer.from(image, 'base64') })
+  }
   await expect(dialog.locator('.scan-glass > img')).toHaveAttribute('src', /^data:image\/jpeg;base64,/)
   await expect
     .poll(() =>
@@ -113,6 +152,45 @@ test('captures a camera frame, releases the track and opens manual review', asyn
   await expect(page.locator('.recent-item')).toContainText('Homemade soup')
   await expect(page.locator('.recent-item')).toContainText('280 kcal')
 })
+
+for (const failure of ['stalls', 'rejects'] as const) {
+  test(`releases the camera when playback ${failure} and accepts a device photo`, async ({ page }) => {
+    await page.addInitScript((failureMode) => {
+      const devices = navigator.mediaDevices ?? Object.defineProperty(navigator, 'mediaDevices', {
+        value: {}, configurable: true,
+      }).mediaDevices
+      Object.defineProperty(devices, 'getUserMedia', {
+        value: async () => {
+          const stream = document.createElement('canvas').captureStream()
+          Object.assign(window, { mealCameraTrack: stream.getVideoTracks()[0] })
+          return stream
+        },
+      })
+      const play = HTMLMediaElement.prototype.play
+      HTMLMediaElement.prototype.play = function () {
+        if (this.srcObject instanceof MediaStream) {
+          if (failureMode === 'stalls') return new Promise<void>(() => {})
+          return Promise.reject(new DOMException('Playback denied', 'NotAllowedError'))
+        }
+        return play.call(this)
+      }
+    }, failure)
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Log with photo' }).click()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog.getByText('Camera unavailable.', { exact: false })).toBeVisible({ timeout: 12000 })
+    expect(await page.evaluate(() =>
+      (window as Window & { mealCameraTrack?: MediaStreamTrack }).mealCameraTrack?.readyState,
+    )).toBe('ended')
+    const chooser = page.waitForEvent('filechooser')
+    await dialog.getByRole('button', { name: 'Take photo' }).click()
+    const picker = await chooser
+    expect(await picker.element().getAttribute('capture')).toBe('environment')
+    const png = await page.evaluate(() => document.createElement('canvas').toDataURL('image/png').split(',')[1])
+    await picker.setFiles({ name: 'fixture.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') })
+    await expect(dialog.getByAltText('Selected photo')).toHaveAttribute('src', /^data:image\/jpeg;base64,/)
+  })
+}
 
 test('renders a visible vintage food photo while preserving its source', async ({ page }) => {
   await page.goto('/')

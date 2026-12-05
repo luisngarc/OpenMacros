@@ -55,6 +55,7 @@ export function MealViewfinder(p: Props) {
       return
     }
     const id = ++generation.current
+    let playbackTimeout: number | undefined
     setStarting(true)
     setBlocked(false)
     try {
@@ -67,9 +68,19 @@ export function MealViewfinder(p: Props) {
         return
       }
       stream.current = media
-      video.current!.srcObject = media
-      await video.current!.play()
-      if (id === generation.current) setLive(true)
+      const preview = video.current!
+      preview.srcObject = media
+      // Some cameras grant a track but never deliver a playable frame.
+      await Promise.race([
+        preview.play(),
+        new Promise<never>((_, reject) => {
+          playbackTimeout = window.setTimeout(() => reject(new Error('camera-preview-timeout')), 6000)
+        }),
+      ])
+      if (id === generation.current) {
+        if (!preview.videoWidth || !preview.videoHeight) throw new Error('camera-preview-empty')
+        setLive(true)
+      }
     } catch {
       if (id === generation.current) {
         stop()
@@ -77,6 +88,7 @@ export function MealViewfinder(p: Props) {
         setStarting(false)
       }
     } finally {
+      window.clearTimeout(playbackTimeout)
       if (id === generation.current) setStarting(false)
     }
   }
