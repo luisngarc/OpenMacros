@@ -4,7 +4,18 @@ permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    name: Verify ${{ matrix.project }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: desktop
+            runner: ubuntu-latest
+            browser: chromium
+          - project: mobile
+            runner: macos-15
+            browser: webkit
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -18,8 +29,8 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
-      - run: npx playwright install --with-deps chromium webkit
-      - run: npm run test:e2e
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run test:e2e -- --project=${{ matrix.project }}
 
   container:
     runs-on: ubuntu-latest
