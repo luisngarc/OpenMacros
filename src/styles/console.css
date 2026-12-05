@@ -1,0 +1,725 @@
+/* Shared controls and housing */
+.masthead {
+  background: var(--mast-ink);
+  color: var(--mast-paper);
+  border-bottom: 4px solid var(--mast-rule);
+  box-shadow: inset 0 -1px #141916;
+}
+.masthead-inner {
+  max-width: calc(var(--content) + 2 * var(--page-gutter));
+  margin: auto;
+  gap: clamp(24px, 5vw, 78px);
+  min-height: 65px;
+  padding: 0 var(--page-gutter);
+}
+.brand {
+  display: inline-flex;
+  gap: 10px;
+  text-decoration: none;
+  white-space: nowrap;
+  font: 700 28px/1 var(--font-display);
+}
+.brand img {
+  width: 35px;
+  height: 35px;
+}
+.side-nav {
+  display: flex;
+  align-self: stretch;
+  gap: 6px;
+}
+.side-nav a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  position: relative;
+  color: #cbd1c4;
+  padding: 0 15px;
+  text-decoration: none;
+  font-size: 16px;
+  font-weight: 600;
+}
+.side-nav svg {
+  width: 16px;
+  height: 16px;
+}
+.side-nav a:hover {
+  background: #39413a;
+  color: white;
+}
+.side-nav [aria-current] {
+  color: #f9f8df;
+  background: #323a33;
+}
+.side-nav [aria-current]::after {
+  content: '';
+  position: absolute;
+  inset: auto 12px 0;
+  background: #d3dd9f;
+}
+.masthead :focus-visible {
+  outline-color: #e9f4ae;
+  outline-offset: -3px;
+}
+.bottom-nav {
+  display: none;
+}
+
+.button,
+.quick-tools button,
+.welcome-actions button,
+.om-chips button {
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  border: 1px solid var(--edge-dark);
+  box-shadow: var(--key-shadow);
+  font-weight: 600;
+  font-size: 15px;
+}
+.button:hover,
+.quick-tools button:hover,
+.welcome-actions button:hover,
+.om-chips button:hover {
+  background: var(--bg-surface-hover);
+}
+.button.primary,
+.quick-tools .primary,
+.nav-add {
+  background: var(--accent-primary);
+  color: var(--ink-inverse);
+  border: 1px solid color-mix(in srgb, var(--accent-primary), #171511 35%);
+  box-shadow:
+    inset 1px 1px #ffffff38,
+    inset -1px -1px #0003,
+    0 1px 0 #0005;
+}
+.button.primary:hover,
+.quick-tools .primary:hover {
+  background: var(--accent-primary-hover);
+}
+.button:active:not(:disabled),
+.quick-tools button:active,
+.nav-add:active,
+.welcome-actions button:active {
+  transform: translateY(1px);
+  box-shadow: var(--key-pressed);
+}
+button:disabled {
+  cursor: default;
+}
+input:not([type='checkbox'], [type='radio'], [type='file']),
+textarea,
+select {
+  border-radius: var(--radius-sm);
+  box-shadow: inset 1px 1px 1px #0001;
+}
+h1 {
+  font-size: clamp(42px, 4.7vw, 72px);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+}
+h2 {
+  font-size: 25px;
+  line-height: 1.15;
+}
+h3 {
+  font-size: 21px;
+  line-height: 1.22;
+}
+.date-nav {
+  font: 500 12px/1.35 var(--font-mono);
+}
+.week-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  padding: 6px;
+  background: var(--chassis);
+  border: 1px solid var(--edge-dark);
+  border-radius: 5px;
+  box-shadow: inset 1px 1px var(--edge-light);
+}
+.week-strip button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 1px;
+  min-width: 46px;
+  min-height: 54px;
+  padding: 4px 7px 8px;
+  position: relative;
+  color: var(--ink-primary);
+  background: var(--bg-surface);
+  border: 1px solid var(--edge-dark);
+  border-radius: 3px;
+  box-shadow: var(--key-shadow);
+}
+.week-strip button:hover {
+  background: var(--bg-surface-hover);
+}
+.week-strip button span:first-child {
+  text-transform: uppercase;
+  font: 500 10px/1.2 var(--font-mono);
+}
+.week-strip button b {
+  font: 500 18px/1.1 var(--font-mono);
+}
+.week-strip button[aria-current] {
+  box-shadow: inset 2px 2px #0003;
+}
+.week-strip [data-logged='true']::after {
+  content: '';
+  width: 8px;
+  height: 2px;
+  position: absolute;
+  bottom: 3px;
+  background: currentColor;
+}
+.diary-grid {
+  display: grid;
+  grid-template-columns: minmax(303px, 0.88fr) minmax(0, 1.9fr);
+  gap: var(--section-gap);
+}
+
+.welcome {
+  border: 1px solid var(--edge-dark);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.welcome p {
+  color: var(--ink-secondary);
+}
+.welcome-actions {
+  gap: 10px;
+}
+.welcome-actions button {
+  padding: 8px 14px;
+}
+.welcome-actions button:first-child {
+  background: var(--selection-bg);
+  color: var(--selection-ink);
+}
+
+/* Daily instrument. The measured value stays on the left of the dial. */
+.water-card {
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--ink-primary);
+}
+.digital-reading {
+  display: block;
+  max-width: 100%;
+}
+.digital-reading svg {
+  max-width: 100%;
+  height: auto;
+  fill: currentColor;
+  stroke: none;
+}
+.water-card {
+  border-top: 1px solid var(--edge-dark);
+  box-shadow: inset 0 1px var(--edge-light);
+  padding-top: 14px;
+}
+.macro-row {
+  margin-top: 11px;
+}
+.macro-row > div {
+  font-size: 14px;
+}
+.macro-row .mono {
+  font-size: 12px;
+}
+.macro-row i {
+  border-radius: 1px;
+}
+.water-card {
+  gap: 9px;
+}
+.water-card h2 {
+  font-size: 17px;
+}
+.water-icon {
+  border-radius: 3px;
+  width: 35px;
+  height: 35px;
+}
+
+/* Meal log: one continuous list with distinct headings and aligned readings. */
+.meals-title {
+  gap: 12px;
+  min-height: 48px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.meals-title h2 {
+  font-size: clamp(26px, 2.4vw, 37px);
+  font-weight: 700;
+}
+.quick-tools {
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.quick-tools button {
+  min-height: 40px;
+  padding: 6px 11px;
+  font-size: 14px;
+}
+.diary-shortcuts {
+  gap: 16px;
+  border-bottom: 3px double var(--edge-dark);
+  padding: 3px 0 8px;
+  margin-bottom: 4px;
+}
+.diary-shortcuts .button {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  color: var(--accent-primary);
+  padding: 4px 0;
+  min-height: 36px;
+  font-size: 15px;
+}
+.diary-shortcuts .button:hover {
+  text-decoration: underline;
+}
+.panel.meal {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+.meal + .meal {
+  margin-top: 17px;
+}
+.meal-head {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--edge-dark);
+}
+.meal-toggle strong {
+  font: 700 24px/1.12 var(--font-display);
+  letter-spacing: -0.01em;
+}
+.meal-symbol {
+  width: 34px;
+  height: 34px;
+  border-radius: 4px;
+}
+.meal-toggle small {
+  margin-top: 2px;
+  font: 500 10px/1.45 var(--font-mono);
+}
+.meal-actions .icon-button {
+  min-width: 44px;
+}
+.add-small {
+  width: 36px;
+  border-radius: 4px;
+  color: var(--ink-primary);
+  background: var(--chassis);
+  box-shadow: var(--key-shadow);
+  border: 1px solid var(--edge-dark);
+}
+.meal-body {
+  padding: 0;
+  border: 0;
+}
+.food-line {
+  padding: 8px 4px 8px clamp(2px, 3vw, 46px);
+  min-height: 52px;
+}
+.food-line:hover,
+.library-row:hover {
+  background: var(--bg-surface-subtle);
+}
+.food-line strong,
+.library-row strong {
+  font-size: 15px;
+  font-weight: 550;
+  line-height: 1.2;
+}
+.food-line small,
+.library-row small {
+  font-size: 13px;
+  margin-top: 2px;
+}
+.food-values {
+  font-size: 13px;
+}
+.food-values small {
+  font-size: 10px;
+}
+.empty-add {
+  padding-left: clamp(2px, 3vw, 46px);
+  font-size: 15px;
+}
+.stat-grid {
+  gap: 0;
+  border: 1px solid var(--edge-dark);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--chassis);
+}
+.stat {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.stat + .stat {
+  border-left: 1px solid var(--border-strong);
+}
+.stat strong {
+  font: 500 clamp(21px, 2.2vw, 32px) / 1.2 var(--font-mono);
+  letter-spacing: -0.04em;
+}
+.chart,
+.settings-card,
+.library,
+.protein-detail {
+  border-color: var(--border-strong);
+}
+.range-switch,
+.om-segment {
+  border-radius: var(--radius-sm);
+}
+.range-switch button[aria-pressed='true'],
+.library-filters [aria-pressed='true'] {
+  background: var(--selection-bg);
+  color: var(--selection-ink);
+  box-shadow: var(--key-pressed);
+}
+.library-row {
+  padding: 10px 0;
+}
+@media (max-width: 1000px) and (min-width: 768px) {
+  .masthead-inner {
+    gap: 18px;
+  }
+  .side-nav a {
+    padding-inline: 9px;
+  }
+  .diary-grid {
+    grid-template-columns: minmax(285px, 0.92fr) minmax(0, 1.3fr);
+    gap: 24px;
+  }
+  .quick-tools button {
+    padding-inline: 8px;
+  }
+}
+@media (max-width: 767px) {
+  .masthead-inner {
+    padding: 0 16px;
+  }
+  .brand {
+    font-size: 23px;
+    gap: 7px;
+  }
+  .brand img {
+    width: 29px;
+    height: 29px;
+  }
+  .side-nav {
+    display: none;
+  }
+  .week-strip {
+    gap: 3px;
+    padding: 4px;
+  }
+  .week-strip button {
+    padding: 4px 0 7px;
+  }
+  .week-strip button b {
+    font-size: 19px;
+  }
+  .welcome-actions {
+    gap: 4px;
+  }
+  .welcome-actions button {
+    padding: 5px 8px;
+    font-size: 13px;
+  }
+  .diary-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 23px;
+  }
+  .macro-row {
+    margin: 0;
+  }
+  .macro-row > div {
+    display: grid;
+    font-size: 13px;
+    gap: 3px;
+  }
+  .macro-row .mono {
+    font-size: 11px;
+    white-space: nowrap;
+    text-align: left;
+  }
+  .water-card {
+    grid-column: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 10px;
+    padding: 9px 0 0;
+  }
+  .water-icon {
+    display: none;
+  }
+  .water-icon svg {
+    width: 18px;
+  }
+  .water-card progress {
+    max-width: 175px;
+  }
+  .water-actions {
+    width: auto;
+  }
+  .water-card .mono {
+    font-size: 10px;
+  }
+  .quick-tools .diary-log {
+    display: none;
+  }
+  .meals {
+    width: 100%;
+  }
+  .meals-title h2 {
+    font-size: 27px;
+  }
+  .quick-tools button {
+    min-height: 44px;
+  }
+  .diary-shortcuts .button {
+    min-height: 44px;
+  }
+  .meal-toggle strong {
+    font-size: 22px;
+  }
+  .meal-toggle small {
+    font-size: 10px;
+  }
+  .food-line {
+    padding-left: 0;
+  }
+  .bottom-nav {
+    display: flex;
+    border-top: 1px solid var(--edge-dark);
+    background: var(--chassis);
+  }
+  .bottom-nav a {
+    display: flex;
+    text-decoration: none;
+    font-size: 12px;
+  }
+  .bottom-nav a[aria-current] {
+    color: var(--ink-primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .nav-add {
+    border-radius: 4px;
+  }
+  .stat strong {
+    font-size: clamp(18px, 4.5vw, 24px);
+  }
+}
+@media (max-width: 359px) {
+  .water-card {
+    grid-template-columns: 1fr;
+  }
+  .water-actions {
+    width: 100%;
+  }
+  .masthead-inner {
+    padding-inline: 10px;
+  }
+  .meals-title h2 {
+    font-size: 24px;
+  }
+  .quick-tools {
+    gap: 3px;
+  }
+  .quick-tools button {
+    padding-inline: 6px;
+  }
+}
+.welcome {
+  display: block;
+  min-height: 0;
+  border-left: 4px solid var(--accent-primary);
+  box-shadow: none;
+  background: var(--bg-surface);
+  margin-bottom: 20px;
+}
+.welcome h2 {
+  font-size: 23px;
+}
+.welcome p {
+  grid-column: 1;
+  max-width: none;
+  margin: 0;
+  font-size: 14px;
+}
+.welcome-actions {
+  grid-column: 2;
+  grid-row: 1/3;
+}
+.meal-distribution {
+  margin-bottom: 8px;
+  border-block-end: 1px solid var(--border-subtle);
+}
+.meal-distribution summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 550 13px var(--font-ui);
+  list-style: none;
+}
+.meal-distribution summary::-webkit-details-marker {
+  display: none;
+}
+.meal-distribution summary > svg:last-child {
+  margin-left: 3px;
+}
+.meal-distribution[open] summary > svg:last-child {
+  transform: rotate(180deg);
+}
+.mix-strip {
+  display: flex;
+  margin-left: auto;
+  width: clamp(65px, 16vw, 180px);
+  height: 7px;
+  background: var(--bg-surface-subtle);
+  overflow: hidden;
+}
+.mix-strip i,
+.mix-level i {
+  display: block;
+  height: 100%;
+}
+.meal-distribution [data-slot='breakfast'] {
+  background: var(--breakfast-ink);
+}
+.meal-distribution [data-slot='lunch'] {
+  background: var(--lunch-ink);
+}
+.meal-distribution [data-slot='dinner'] {
+  background: var(--dinner-ink);
+}
+.meal-distribution [data-slot='snacks'] {
+  background: var(--snacks-ink);
+}
+.mix-detail {
+  padding: 9px 10px 12px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  margin-bottom: 10px;
+}
+.mix-metric {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 6px;
+}
+.mix-metric button {
+  min-height: 36px;
+  border: 1px solid var(--border-strong);
+  padding: 3px 10px;
+  border-radius: 3px;
+  font-size: 13px;
+}
+.mix-metric button[aria-pressed='true'] {
+  background: var(--selection-bg);
+  color: var(--selection-ink);
+}
+.mix-row {
+  display: grid;
+  grid-template-columns: minmax(70px, 0.8fr) minmax(20px, 1fr) auto 4ch 16px;
+  gap: 9px;
+  align-items: center;
+  min-height: 44px;
+  width: 100%;
+  text-align: left;
+  padding: 4px;
+}
+.mix-row:hover {
+  background: var(--bg-surface-subtle);
+}
+.mix-row b,
+.mix-row small {
+  text-align: right;
+  font: 500 11px var(--font-mono);
+}
+.mix-level {
+  height: 7px;
+  background: var(--bg-surface-subtle);
+}
+.mix-level i {
+  transform-origin: left center;
+}
+@media (max-width: 767px) {
+  .welcome h2 {
+    font-size: 21px;
+  }
+  .welcome p {
+    font-size: 12px;
+    margin: 4px 0 8px;
+  }
+  .water-card {
+    grid-template-columns: 22px minmax(0, 1fr) auto;
+    gap: 5px;
+  }
+  .water-icon {
+    display: grid;
+    width: 22px;
+    height: 28px;
+  }
+  .water-actions {
+    grid-column: auto;
+  }
+  .mix-row {
+    font-size: 13px;
+  }
+  .mix-row b,
+  .mix-row small {
+    font-size: 10px;
+  }
+}
+@media (max-width: 359px) {
+  .water-card {
+    grid-template-columns: 22px minmax(0, 1fr);
+  }
+  .water-actions {
+    grid-column: 1/-1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .digital-reading path {
+    transition: opacity 85ms linear;
+  }
+  .mix-level i,
+  .mix-strip i {
+    transition:
+      transform 280ms var(--ease-out),
+      width 280ms var(--ease-out);
+  }
+  .meal-distribution[open] .mix-detail,
+  .meal-body {
+    animation: open-meal 170ms ease-out;
+  }
+  @keyframes open-meal {
+    from {
+      opacity: 0.55;
+      transform: translateY(-4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}

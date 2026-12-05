@@ -1,0 +1,146 @@
+.om-ai,
+.om-ai-settings,
+.om-ai-items,
+.om-ai-demo {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.om-ai h3,
+.om-ai h3 + p,
+.om-ai-settings h2,
+.om-ai-note,
+.om-ai-warning,
+.om-ai-error {
+  margin: 0;
+}
+.om-ai small,
+.om-ai h3 + p,
+.om-ai-note {
+  color: var(--ink-secondary);
+  line-height: 1.5;
+}
+.om-ai .field,
+.om-ai-settings .field {
+  display: grid;
+  gap: 0.4rem;
+}
+.om-ai textarea {
+  resize: vertical;
+  min-height: 5rem;
+  width: 100%;
+}
+.om-ai input,
+.om-ai select,
+.om-ai textarea,
+.om-ai-settings input,
+.om-ai-settings select {
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.om-ai-actions,
+.om-ai-review-header,
+.om-ai-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+.om-ai-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.om-ai-row {
+  justify-content: space-between;
+}
+.om-ai-demo,
+.om-ai-foot {
+  border-top: 1px solid var(--border-strong);
+  padding-top: 1rem;
+}
+.om-ai-items {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.om-ai-item {
+  display: grid;
+  gap: 0.65rem;
+  padding: 0.8rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+.om-ai-item .om-ai-name {
+  font-weight: 600;
+  flex: 1 1 6rem;
+}
+.om-ai-weight {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+}
+.om-ai-weight input {
+  width: 5.2rem;
+  font-family: var(--font-mono);
+}
+.om-ai-confidence {
+  color: var(--status-ai);
+  font-size: 0.75rem;
+}
+.om-ai-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: 0.65rem;
+  padding: 0.5rem 0;
+}
+.om-ai-grid input {
+  width: 100%;
+}
+.om-ai-nutrients summary,
+.om-ai-help summary {
+  display: list-item;
+  cursor: pointer;
+  padding-block: 0.7rem;
+  line-height: 1.4;
+}
+.om-ai-nutrients summary,
+.om-ai-foot strong {
+  font: 500 0.81rem/1.5 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.om-ai-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: grid;
+  gap: 0.5rem;
+  background: var(--bg-surface);
+  padding-bottom: 0.65rem;
+}
+.om-ai-warning,
+.om-ai-error {
+  border-left: 3px solid var(--status-warn);
+  color: var(--ink-primary);
+  padding-left: 0.65rem;
+}
+.om-ai-thumb {
+  width: 5rem;
+  height: 5rem;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+.om-ai-help code {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 0.65rem;
+  background: var(--bg-surface-subtle);
+}
+
+.om-sheet .om-ai input[hidden] {
+  display: none;
+}
