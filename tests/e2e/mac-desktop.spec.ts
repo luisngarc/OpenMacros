@@ -27,7 +27,7 @@ test('edits a recent meal and saves activity on the selected day', async ({ page
 
 test('keeps an opted-in photo with the reviewed meal during an offline reload', async ({ page, context }) => {
   await page.goto('/')
-  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true)
+  await page.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated', undefined, { timeout: 30_000 })
   await page.getByRole('button', { name: 'Log with photo' }).click()
   const dialog = page.getByRole('dialog')
   await dialog.locator('.om-ai-demo select').selectOption('2')
