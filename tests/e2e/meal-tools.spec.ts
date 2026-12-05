@@ -10,7 +10,7 @@ test('reviews a local multi-add, saves a usual meal and previews dinner offline'
   await page.locator('.diary-tools > summary').click()
   const dinner = page.getByRole('region', { name: 'Dinner', exact: true })
   await expect(page.getByText('Greek yogurt', { exact: true })).toBeVisible()
-  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true)
+  await page.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated', undefined, { timeout: 30_000 })
   await context.setOffline(true)
   await page.getByRole('button', { name: 'Add food · Dinner' }).click()
   const dialog = page.getByRole('dialog')
@@ -98,7 +98,7 @@ test('reads a label locally, shows crops and repeats offline', async ({ page, co
   await page.locator('.page-head').getByRole('button', { name: 'Create food' }).click()
   const dialog = page.getByRole('dialog')
   await expect(dialog.getByLabel('Food name')).toBeVisible()
-  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true)
+  await page.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated', undefined, { timeout: 30_000 })
   const png = await page.evaluate(() => {
     const c = document.createElement('canvas')
     c.width = 900

@@ -5,7 +5,7 @@ test('weighs a net portion and logs the calculated protein target offline', asyn
   await page.getByRole('button', { name: 'Explore demo' }).click()
   await page.locator('.diary-tools > summary').click()
   await expect(page.getByText('Greek yogurt', { exact: true })).toBeVisible()
-  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true)
+  await page.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated', undefined, { timeout: 30_000 })
   await context.setOffline(true)
   await page.getByRole('button', { name: 'Use scale' }).click()
   const dialog = page.getByRole('dialog')

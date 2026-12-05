@@ -41,7 +41,7 @@ test('resumes an edited photo on its original day and meal, and restores live in
   context,
 }) => {
   await page.goto('/')
-  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true)
+  await page.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated', undefined, { timeout: 30_000 })
   const open = () => page.locator('.nav-add').click()
   await open()
   const sheet = page.getByRole('dialog')
