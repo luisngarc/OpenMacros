@@ -47,10 +47,10 @@ test('keeps an opted-in photo with the reviewed meal during an offline reload', 
 })
 
 test('captures a camera frame, releases the track and opens manual review', async ({ page }) => {
-  await page.addInitScript(() => {
-    const devices = navigator.mediaDevices ?? Object.defineProperty(navigator, 'mediaDevices', {
-      value: {}, configurable: true,
-    }).mediaDevices
+  await page.goto('/')
+  await page.evaluate(() => {
+    const devices = {}
+      Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: devices })
     Object.defineProperty(devices, 'getUserMedia', {
       value: async () => {
         const canvas = document.createElement('canvas')
@@ -73,7 +73,6 @@ test('captures a camera frame, releases the track and opens manual review', asyn
       },
     })
   })
-  await page.goto('/')
   // Test this browser's actual canvas-to-video support independently of the viewfinder.
   const canPlayCamera = await page.evaluate(async () => {
     const stream = await navigator.mediaDevices.getUserMedia({ video: true })
@@ -155,10 +154,10 @@ test('captures a camera frame, releases the track and opens manual review', asyn
 
 for (const failure of ['stalls', 'rejects'] as const) {
   test(`releases the camera when playback ${failure} and accepts a device photo`, async ({ page }) => {
-    await page.addInitScript((failureMode) => {
-      const devices = navigator.mediaDevices ?? Object.defineProperty(navigator, 'mediaDevices', {
-        value: {}, configurable: true,
-      }).mediaDevices
+    await page.goto('/')
+    await page.evaluate((failureMode) => {
+      const devices = {}
+      Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: devices })
       Object.defineProperty(devices, 'getUserMedia', {
         value: async () => {
           const stream = document.createElement('canvas').captureStream()
@@ -175,7 +174,6 @@ for (const failure of ['stalls', 'rejects'] as const) {
         return play.call(this)
       }
     }, failure)
-    await page.goto('/')
     await page.getByRole('button', { name: 'Log with photo' }).click()
     const dialog = page.getByRole('dialog')
     await expect(dialog.getByText('Camera unavailable.', { exact: false })).toBeVisible({ timeout: 12000 })
